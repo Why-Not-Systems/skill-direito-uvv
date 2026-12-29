@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Dump por paragrafo de um .docx: 'indice | texto'. Tabelas ao final."""
+
 import argparse
 import sys
 

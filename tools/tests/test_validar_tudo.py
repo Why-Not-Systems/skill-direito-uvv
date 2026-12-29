@@ -15,7 +15,10 @@ ARQS = [f"tests/fake/caso-0{i}.md" for i in range(1, 9)]
 
 
 def tabela_rastreabilidade(arqs, omitir=None):
-    linhas = ["| Caso | Briefing (§9) | Arquivo | Modo | O que o caso exige |", "|---|---|---|---|---|"]
+    linhas = [
+        "| Caso | Briefing (§9) | Arquivo | Modo | O que o caso exige |",
+        "|---|---|---|---|---|",
+    ]
     for n, a in enumerate(arqs, 1):
         if n != omitir:
             linhas.append(f"| {n} | b | `{a}` | Revisar | x |")
@@ -23,7 +26,10 @@ def tabela_rastreabilidade(arqs, omitir=None):
 
 
 def tabela_resultados(arqs, estados=None, datas=None):
-    linhas = ["| Caso | Arquivo | Data | Resultado | Observação |", "|---|---|---|---|---|"]
+    linhas = [
+        "| Caso | Arquivo | Data | Resultado | Observação |",
+        "|---|---|---|---|---|",
+    ]
     for n, a in enumerate(arqs, 1):
         est = (estados or {}).get(n, "pendente")
         data = (datas or {}).get(n, "-" if est == "pendente" else "2026-10-09")
@@ -76,7 +82,9 @@ class TestRastreabilidade(unittest.TestCase):
         self.assertTrue(erros)
 
     def test_arquivo_sem_esperado(self):
-        _, erros = self.rodar(tabela_rastreabilidade(ARQS), caso="## Entrada\n## Não pode\n")
+        _, erros = self.rodar(
+            tabela_rastreabilidade(ARQS), caso="## Entrada\n## Não pode\n"
+        )
         self.assertTrue(any("## Esperado" in e for e in erros))
 
 
@@ -127,7 +135,9 @@ class TestComparar(unittest.TestCase):
 
     def test_caso_01_adulterado(self):
         texto = self.CASO1.read_text(encoding="utf-8")
-        trocado = texto.replace("| Margens (3/3/2/2 cm) | ✘ |", "| Margens (3/3/2/2 cm) | ✔ |")
+        trocado = texto.replace(
+            "| Margens (3/3/2/2 cm) | ✘ |", "| Margens (3/3/2/2 cm) | ✔ |"
+        )
         self.assertNotEqual(texto, trocado)
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "caso-01-margem-fonte.md"
@@ -153,10 +163,14 @@ class TestMain(unittest.TestCase):
     def final_com(self, estados, datas=None):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "RESULTADOS.md"
-            mapa = vt.checar_rastreabilidade(RAIZ / "tests" / "validacao" / "RASTREABILIDADE.md", RAIZ)[0]
+            mapa = vt.checar_rastreabilidade(
+                RAIZ / "tests" / "validacao" / "RASTREABILIDADE.md", RAIZ
+            )[0]
             arqs = [mapa[n] for n in range(1, 9)]
             p.write_text(tabela_resultados(arqs, estados, datas), encoding="utf-8")
-            return self.chamar(["--sem-verificadores", "--final", "--resultados", str(p)])[0]
+            return self.chamar(
+                ["--sem-verificadores", "--final", "--resultados", str(p)]
+            )[0]
 
     def test_final_pendentes(self):
         self.assertEqual(self.final_com({}), 1)

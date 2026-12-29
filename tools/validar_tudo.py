@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Entrypoint unico da validacao dos 8 casos do briefing da skill abnt-uvv-direito."""
+
 import os
 import re
 import subprocess
@@ -12,7 +13,9 @@ RESULTADOS_VALIDOS = {"pendente", "passou", "falhou"}
 DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LINHA_CASO = re.compile(r"^\| *([1-8]) *\|")
 CERCA = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
-SCRIPT_DOCX = Path(".claude") / "skills" / "abnt-uvv-direito" / "scripts" / "verificar_docx.py"
+SCRIPT_DOCX = (
+    Path(".claude") / "skills" / "abnt-uvv-direito" / "scripts" / "verificar_docx.py"
+)
 
 
 def _fora_de_blocos(texto):
@@ -21,7 +24,11 @@ def _fora_de_blocos(texto):
 
 def secoes_do_caso(texto):
     fora = _fora_de_blocos(texto)
-    return [s for s in SECOES_CASO if not re.search(r"^" + re.escape(s) + r"\s*$", fora, re.M)]
+    return [
+        s
+        for s in SECOES_CASO
+        if not re.search(r"^" + re.escape(s) + r"\s*$", fora, re.M)
+    ]
 
 
 def _celulas(linha):
@@ -75,7 +82,9 @@ def checar_resultados(caminho, mapa, final=False):
         arq, data, res = _caminho_da_celula(cel[1]), cel[2], cel[3]
         estados[n] = res
         if n in mapa and arq != mapa[n]:
-            erros.append(f"caso {n}: arquivo {arq} diverge de RASTREABILIDADE.md ({mapa[n]})")
+            erros.append(
+                f"caso {n}: arquivo {arq} diverge de RASTREABILIDADE.md ({mapa[n]})"
+            )
         if res not in RESULTADOS_VALIDOS:
             erros.append(f"caso {n}: resultado invalido '{res}'")
         elif res != "pendente" and not DATA.match(data):
@@ -106,9 +115,14 @@ def _secao(texto, titulo):
 
 def _rodar(args, raiz):
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    p = subprocess.run([sys.executable] + args, cwd=str(raiz), env=env, capture_output=True)
-    return (p.returncode, p.stdout.decode("utf-8", errors="replace"),
-            p.stderr.decode("utf-8", errors="replace"))
+    p = subprocess.run(
+        [sys.executable] + args, cwd=str(raiz), env=env, capture_output=True
+    )
+    return (
+        p.returncode,
+        p.stdout.decode("utf-8", errors="replace"),
+        p.stderr.decode("utf-8", errors="replace"),
+    )
 
 
 def comparar_checar(caso_md, raiz):
@@ -140,7 +154,9 @@ def comparar_checar(caso_md, raiz):
             a = real[i] if i < len(real) else "(fim da saida)"
             b = fixo[i] if i < len(fixo) else "(fim do bloco)"
             if a != b:
-                erros.append(f"{nome}: linha {i + 1} diverge\n  real:   {a}\n  fixado: {b}")
+                erros.append(
+                    f"{nome}: linha {i + 1} diverge\n  real:   {a}\n  fixado: {b}"
+                )
                 break
         return erros
     m = re.search(r"[^\s\"']+\.docx", entrada)
@@ -150,8 +166,14 @@ def comparar_checar(caso_md, raiz):
     erros = []
     if cod != 2:
         erros.append(f"{nome}: codigo de saida {cod}, esperado 2")
-    msg = next((t for t in re.findall(r"`([^`]+)`", esperado)
-                if t.startswith("Não foi possível ler o arquivo")), None)
+    msg = next(
+        (
+            t
+            for t in re.findall(r"`([^`]+)`", esperado)
+            if t.startswith("Não foi possível ler o arquivo")
+        ),
+        None,
+    )
     if msg is None:
         erros.append(f"{nome}: Esperado sem a mensagem de erro entre crases")
     elif msg not in err:
@@ -194,7 +216,9 @@ def main(argv=None):
                 for l in saida.splitlines()[-10:]:
                     print(f"  {l}")
 
-    mapa, e_rast = checar_rastreabilidade(raiz / "tests" / "validacao" / "RASTREABILIDADE.md", raiz)
+    mapa, e_rast = checar_rastreabilidade(
+        raiz / "tests" / "validacao" / "RASTREABILIDADE.md", raiz
+    )
     estados, e_res = checar_resultados(resultados, mapa, final=final)
 
     e_checar = {}
@@ -202,7 +226,9 @@ def main(argv=None):
         e = comparar_checar(caso, raiz)
         if e:
             e_checar[caso.name] = e
-    mapeados = {Path(rel).name for rel in mapa.values() if rel.startswith("tests/checar/")}
+    mapeados = {
+        Path(rel).name for rel in mapa.values() if rel.startswith("tests/checar/")
+    }
     soltos = [n for n in e_checar if n not in mapeados]
 
     print()
@@ -210,8 +236,13 @@ def main(argv=None):
     print("|---|---|---|---|")
     for n in range(1, 9):
         rel = mapa.get(n, "-")
-        falhou = any(e.startswith(f"caso {n}:") for e in e_rast) or Path(rel).name in e_checar
-        print(f"| {n} | {rel} | {'FALHOU' if falhou else 'ok'} | {estados.get(n, '-')} |")
+        falhou = (
+            any(e.startswith(f"caso {n}:") for e in e_rast)
+            or Path(rel).name in e_checar
+        )
+        print(
+            f"| {n} | {rel} | {'FALHOU' if falhou else 'ok'} | {estados.get(n, '-')} |"
+        )
     print()
 
     todos = e_rast + e_res + [e for n in e_checar for e in e_checar[n]]

@@ -47,7 +47,9 @@ class Base(unittest.TestCase):
         return {i["chave"]: i for i in rel["itens"]}
 
     def cli(self, caminho):
-        r = subprocess.run([sys.executable, str(SCRIPT), str(caminho)], capture_output=True)
+        r = subprocess.run(
+            [sys.executable, str(SCRIPT), str(caminho)], capture_output=True
+        )
         return r.returncode, r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
 
 
@@ -102,8 +104,13 @@ class TestCorpo(Base):
 
     def test_caso03(self):
         it = self.itens(self.c03)
-        for k in ("fonte_corpo", "tamanho_corpo", "entrelinhas_corpo",
-                  "alinhamento_corpo", "margens"):
+        for k in (
+            "fonte_corpo",
+            "tamanho_corpo",
+            "entrelinhas_corpo",
+            "alinhamento_corpo",
+            "margens",
+        ):
             self.assertEqual(it[k]["resultado"], "✔", k)
         self.assertFalse([i for i in it.values() if i["resultado"] == "✘"])
 
@@ -232,7 +239,12 @@ class TestDoc02(Base):
 
     def test_caso02_citacao(self):
         it = self.itens(self.c02)
-        for k in ("citacao_recuo", "citacao_fonte", "citacao_entrelinhas", "citacao_aspas"):
+        for k in (
+            "citacao_recuo",
+            "citacao_fonte",
+            "citacao_entrelinhas",
+            "citacao_aspas",
+        ):
             self.assertEqual(it[k]["resultado"], "✘", k)
             self.assertIn("CIT-06", [r[0] for r in it[k]["regras"]], k)
         self.assertRegex(it["citacao_recuo"]["detalhe"], r"2,0 cm|2 cm")
@@ -256,8 +268,13 @@ class TestDoc02(Base):
 
     def test_caso02_nao_contamina_doc01(self):
         it = self.itens(self.c02)
-        for k in ("fonte_corpo", "tamanho_corpo", "entrelinhas_corpo",
-                  "alinhamento_corpo", "margens"):
+        for k in (
+            "fonte_corpo",
+            "tamanho_corpo",
+            "entrelinhas_corpo",
+            "alinhamento_corpo",
+            "margens",
+        ):
             self.assertEqual(it[k]["resultado"], "✔", k)
 
     def test_caso02_citacao_sem_recuo(self):
@@ -265,7 +282,9 @@ class TestDoc02(Base):
         item = it["citacao_sem_recuo"]
         self.assertEqual(item["resultado"], "verificar manualmente")
         d = Document(str(self.c02))
-        alvo = next(i for i, p in enumerate(d.paragraphs) if "Este trecho entre aspas" in p.text)
+        alvo = next(
+            i for i, p in enumerate(d.paragraphs) if "Este trecho entre aspas" in p.text
+        )
         self.assertIn(f"§{alvo}", item["detalhe"])
         self.assertIn("estimativa", item["detalhe"])
 
@@ -277,16 +296,28 @@ class TestDoc02(Base):
                 self.assertEqual(v["resultado"], "verificar manualmente", k)
             else:
                 self.assertEqual(v["resultado"], "✔", k)
-        for k in ("citacao_recuo", "citacao_fonte", "citacao_entrelinhas", "citacao_aspas",
-                  "numeracao_posicao", "numeracao_alinhamento", "numeracao_fonte",
-                  "numeracao_formato", "titulo_pagina_nova", "titulo_primaria_formato",
-                  "titulo_grafia_niveis", "titulo_numeracao"):
+        for k in (
+            "citacao_recuo",
+            "citacao_fonte",
+            "citacao_entrelinhas",
+            "citacao_aspas",
+            "numeracao_posicao",
+            "numeracao_alinhamento",
+            "numeracao_fonte",
+            "numeracao_formato",
+            "titulo_pagina_nova",
+            "titulo_primaria_formato",
+            "titulo_grafia_niveis",
+            "titulo_numeracao",
+        ):
             self.assertIn(k, it)
 
     def test_caso01_dois_x(self):
         it = self.itens(self.c01)
-        self.assertEqual(sorted(k for k, v in it.items() if v["resultado"] == "✘"),
-                         ["fonte_corpo", "margens"])
+        self.assertEqual(
+            sorted(k for k, v in it.items() if v["resultado"] == "✘"),
+            ["fonte_corpo", "margens"],
+        )
 
     def test_manuais_em_todos(self):
         for c in (self.c01, self.c02, self.c03):
@@ -372,7 +403,9 @@ class TestDoc02(Base):
         hp.add_run().add_tab()
         _campo_simples(hp)
         it = self.itens(self.salvar(d, "tab.docx"))
-        self.assertEqual(it["numeracao_alinhamento"]["resultado"], "verificar manualmente")
+        self.assertEqual(
+            it["numeracao_alinhamento"]["resultado"], "verificar manualmente"
+        )
 
     def test_sem_citacao_candidata(self):
         d = self.doc_simples()
@@ -383,8 +416,12 @@ class TestDoc02(Base):
     def test_cli_caso02(self):
         codigo, out, _ = self.cli(self.c02)
         self.assertEqual(codigo, 1)
-        for trecho in ("CIT-06 (Manual 4.1.3, p. 37)", "GRA-16 (Manual 3.4, p. 34)",
-                       "GRA-12 (Manual 3.3, p. 33)", "GRA-13 (Manual 3.1, p. 32)"):
+        for trecho in (
+            "CIT-06 (Manual 4.1.3, p. 37)",
+            "GRA-16 (Manual 3.4, p. 34)",
+            "GRA-12 (Manual 3.3, p. 33)",
+            "GRA-13 (Manual 3.1, p. 32)",
+        ):
             self.assertIn(trecho, out)
         self.assertEqual(self.cli(self.c01)[1].count("| ✘ |"), 2)
         codigo, out, _ = self.cli(self.c03)
