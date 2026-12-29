@@ -7,4 +7,5 @@ extend-exclude = [".claude", "node_modules", "*.md"]
 [lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 # O formatador cuida da largura; o que sobra são falas e textos longos.
-ignore = ["E501"]
+# SIM300 inverte comparações de array; SIM905 explode listas de siglas numa linha só.
+ignore = ["E501", "SIM300", "SIM905"]
