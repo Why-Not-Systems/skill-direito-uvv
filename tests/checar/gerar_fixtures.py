@@ -2,6 +2,7 @@
 
 Uso: python tests/checar/gerar_fixtures.py  (grava ao lado deste script)
 """
+
 import sys
 from pathlib import Path
 
@@ -67,8 +68,17 @@ def _fonte_run(run, fonte, tamanho, negrito=None):
     rfonts.set(qn("w:hAnsi"), fonte)
 
 
-def _par(doc, texto, fonte, tamanho=12, alin=None, negrito=None, recuo_cm=None,
-         simples=False, quebra=False):
+def _par(
+    doc,
+    texto,
+    fonte,
+    tamanho=12,
+    alin=None,
+    negrito=None,
+    recuo_cm=None,
+    simples=False,
+    quebra=False,
+):
     p = doc.add_paragraph()
     r = p.add_run(texto)
     _fonte_run(r, fonte, tamanho, negrito)
@@ -111,8 +121,13 @@ def gerar_base(caminho, margem_cm=None, fonte="Arial", caso02=False):
 
     C = WD_ALIGN_PARAGRAPH.CENTER
     L = WD_ALIGN_PARAGRAPH.LEFT
-    for txt in ("UNIVERSIDADE DE TESTE", "MARIA DE TESTE", "TÍTULO DE TESTE",
-                "VILA VELHA-ES", "2026"):
+    for txt in (
+        "UNIVERSIDADE DE TESTE",
+        "MARIA DE TESTE",
+        "TÍTULO DE TESTE",
+        "VILA VELHA-ES",
+        "2026",
+    ):
         _par(doc, txt, fonte, alin=C)
 
     _par(doc, "1 INTRODUÇÃO", fonte, alin=L, negrito=True, quebra=True)
@@ -123,19 +138,39 @@ def gerar_base(caminho, margem_cm=None, fonte="Arial", caso02=False):
         _par(doc, "1.1.2 Seção terciária de teste", fonte, alin=L, negrito=True)
         _par(doc, CORPO, fonte)
         _par(doc, CORPO + " " + TRECHO, fonte)
-        _par(doc, CITACAO_ASPAS, "Arial", tamanho=12, alin=WD_ALIGN_PARAGRAPH.JUSTIFY,
-             recuo_cm=2)
+        _par(
+            doc,
+            CITACAO_ASPAS,
+            "Arial",
+            tamanho=12,
+            alin=WD_ALIGN_PARAGRAPH.JUSTIFY,
+            recuo_cm=2,
+        )
     else:
         _par(doc, "1.1 SEÇÃO SECUNDÁRIA DE TESTE", fonte, alin=L, negrito=False)
         _par(doc, "1.1.1 Seção terciária de teste", fonte, alin=L, negrito=True)
         _par(doc, CORPO, fonte)
-        _par(doc, CITACAO, "Arial", tamanho=10, alin=WD_ALIGN_PARAGRAPH.JUSTIFY,
-             recuo_cm=4, simples=True)
-    _par(doc, "2 SEGUNDA SEÇÃO DE TESTE", fonte, alin=L, negrito=True, quebra=not caso02)
+        _par(
+            doc,
+            CITACAO,
+            "Arial",
+            tamanho=10,
+            alin=WD_ALIGN_PARAGRAPH.JUSTIFY,
+            recuo_cm=4,
+            simples=True,
+        )
+    _par(
+        doc, "2 SEGUNDA SEÇÃO DE TESTE", fonte, alin=L, negrito=True, quebra=not caso02
+    )
     _par(doc, CORPO, fonte)
     _par(doc, "REFERÊNCIAS", fonte, alin=C, negrito=True, quebra=True)
-    _par(doc, "TESTE, Maria de. Obra de teste. Vila Velha: Editora de Teste, 2020.",
-         fonte, alin=L, simples=True)
+    _par(
+        doc,
+        "TESTE, Maria de. Obra de teste. Vila Velha: Editora de Teste, 2020.",
+        fonte,
+        alin=L,
+        simples=True,
+    )
     doc.save(str(caminho))
 
 

@@ -3,6 +3,7 @@
 
 Subcomandos: mapa | texto <impressa> | render <impressa> --saida DIR
 """
+
 import argparse
 import json
 import re
@@ -20,8 +21,20 @@ SUMARIO = re.compile(r"^(\d+(?:\.\d+){0,4})\s+(.+?)\s*\.{2,}\s*(\d+|Erro!.*)$")
 
 def pagina_pdf(p):
     r = subprocess.run(
-        ["pdftotext", "-enc", "UTF-8", "-layout", "-f", str(p), "-l", str(p), str(PDF), "-"],
-        capture_output=True, check=True,
+        [
+            "pdftotext",
+            "-enc",
+            "UTF-8",
+            "-layout",
+            "-f",
+            str(p),
+            "-l",
+            str(p),
+            str(PDF),
+            "-",
+        ],
+        capture_output=True,
+        check=True,
     )
     return r.stdout.decode("utf-8")
 
@@ -73,20 +86,36 @@ def gerar():
     for item in ordem:
         s = sumario.get(item)
         if item in sumario and s is not None and s != inicios[item]:
-            print(f"AVISO: item {item}: corpo p. {inicios[item]} x sumario p. {s} (vale o corpo)", file=sys.stderr)
+            print(
+                f"AVISO: item {item}: corpo p. {inicios[item]} x sumario p. {s} (vale o corpo)",
+                file=sys.stderr,
+            )
         if item not in sumario:
-            print(f"AVISO: item {item} (corpo p. {inicios[item]}) ausente do sumario", file=sys.stderr)
+            print(
+                f"AVISO: item {item} (corpo p. {inicios[item]}) ausente do sumario",
+                file=sys.stderr,
+            )
     for item in sumario:
         if item not in inicios:
-            print(f"AVISO: item {item} do sumario (p. {sumario[item]}) nao achado no corpo", file=sys.stderr)
+            print(
+                f"AVISO: item {item} do sumario (p. {sumario[item]}) nao achado no corpo",
+                file=sys.stderr,
+            )
     so_sumario = sorted((i for i in sumario if i not in inicios), key=chave)
     ultima = max(int(k) for k in paginas)
     itens = {}
     for i, item in enumerate(ordem):
         fim = inicios[ordem[i + 1]] if i + 1 < len(ordem) else ultima
         itens[item] = {"inicio": inicios[item], "fim": max(fim, inicios[item])}
-    dados = {"total_pdf": TOTAL_PDF, "paginas": dict(sorted(paginas.items(), key=lambda kv: int(kv[0]))), "itens": itens, "somente_sumario": so_sumario}
-    MAPA.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    dados = {
+        "total_pdf": TOTAL_PDF,
+        "paginas": dict(sorted(paginas.items(), key=lambda kv: int(kv[0]))),
+        "itens": itens,
+        "somente_sumario": so_sumario,
+    }
+    MAPA.write_text(
+        json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"{len(paginas)} paginas, {len(itens)} itens -> {MAPA}")
 
 
@@ -119,7 +148,22 @@ def main(argv=None):
     else:
         base = Path(a.saida) / f"manual_p{a.impressa}"
         base.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["pdftoppm", "-png", "-r", "70", "-f", str(p), "-l", str(p), "-singlefile", str(PDF), str(base)], check=True)
+        subprocess.run(
+            [
+                "pdftoppm",
+                "-png",
+                "-r",
+                "70",
+                "-f",
+                str(p),
+                "-l",
+                str(p),
+                "-singlefile",
+                str(PDF),
+                str(base),
+            ],
+            check=True,
+        )
         print(str(base) + ".png")
     return 0
 

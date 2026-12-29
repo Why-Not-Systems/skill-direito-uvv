@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Verificador do contrato de linha de regra dos arquivos references/*.md."""
+
 import json
 import re
 import sys
@@ -20,7 +21,9 @@ PREFIXOS = {
 REGRA = re.compile(r"^- \*\*([A-Z]+)-(\d+)\*\*\s+(.*)$")
 MANUAL_ITEM = re.compile(r"^Manual (\d+(?:\.\d+)*), p\. (\d+)(?:[–-](\d+))?$")
 MANUAL_SEM_ITEM = re.compile(r"^Manual, p\. (\d+)$")
-CURSO = re.compile(r"^Regra do curso \((?:Projeto de Pesquisa|Estudo Dirigido I), [^)]+\)$")
+CURSO = re.compile(
+    r"^Regra do curso \((?:Projeto de Pesquisa|Estudo Dirigido I), [^)]+\)$"
+)
 NBR = re.compile(r"^(?:NBR \d+:\d{4}|NBR geral)$")
 AUTORA = "Decisão da autora"
 PENDENCIA = re.compile(r"p\. \?|p\. X\b|\bTODO\b|\[conferir\]")
@@ -101,7 +104,11 @@ def checar_arquivo(caminho, mapa, ids_vistos):
 
 
 def contar_regras(caminho):
-    return sum(1 for l in Path(caminho).read_text(encoding="utf-8").splitlines() if REGRA.match(l))
+    return sum(
+        1
+        for l in Path(caminho).read_text(encoding="utf-8").splitlines()
+        if REGRA.match(l)
+    )
 
 
 def main(argv=None):
