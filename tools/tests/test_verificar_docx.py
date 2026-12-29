@@ -1,5 +1,4 @@
 import importlib.util
-import re
 import subprocess
 import sys
 import tempfile
@@ -7,10 +6,10 @@ import unittest
 from pathlib import Path
 
 from docx import Document
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
 from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_BREAK
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Pt
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
